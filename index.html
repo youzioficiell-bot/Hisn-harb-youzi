@@ -52,7 +52,7 @@ button.a,#ctl button{background:linear-gradient(#6c7f8f,#2b3a48)!important;borde
 <script>
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
 addEventListener('error',e=>{if(document.getElementById('er'))return;const d=document.createElement('button');d.id='er';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#b00;color:#fff;padding:10px';d.textContent='⚠️ '+e.message+' (سطر '+e.lineno+')';d.onclick=()=>d.remove();document.body.appendChild(d)});
-const $=id=>document.getElementById(id),N=640,T=48,W=N*T,PC=320,FC=0,HOLD=600000,SIEGE=3600000;
+const $=id=>document.getElementById(id),N=640,T=48,W=N*T,PC=320,FC=0,HOLD=1200000,SIEGE=10800000;
 const hs=(x,y)=>{const h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h)},sm=t=>t*t*(3-2*t);
 function vn(x,y){const xi=Math.floor(x),yi=Math.floor(y),fx=sm(x-xi),fy=sm(y-yi),a=hs(xi,yi),b=hs(xi+1,yi),c=hs(xi,yi+1),d=hs(xi+1,yi+1);return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy}
 const fbm=(x,y)=>{let s=0,a=.5,f=1;for(let i=0;i<4;i++){s+=a*vn(x*f+i*17,y*f+i*31);a/=2;f*=2}return s/.9375};
@@ -261,7 +261,7 @@ function land(m){marches.splice(marches.indexOf(m),1);if(m.ret){for(const k in U
 const ls=[`👤 الخصم: ${f.n} · L${f.lv||'—'}`,`${B2.tie?'⚖️ الخصائص متقاربة فحُسمت بعدد الجيش':'🏆 الفوز للأقوى خصائصًا'}: خصائصك ${B2.my.toFixed(1)} مقابل ${B2.en.toFixed(1)}${hp?' (+🤝 دعم الحلفاء)':''}`],rate=Math.min(.9,win?.08+.35*Math.min(1,(f.d+hp)/a):.4+.4*Math.min(1,a/(f.d+hp)))*hpF(),lost=[],sv={};
 for(const k in UN){const l=Math.ceil(m.un[k]*rate),w2=Math.floor(l*Math.min(.8,.3+.03*S.b.repair));S.wd[k]=(S.wd[k]||0)+w2;if(l)lost.push(UN[k].n+' −'+l+(w2?' (🩹'+w2+')':''));sv[k]=m.un[k]-l}
 if(win){const tr=10+(+f.lv||12);S.t+=tr;ls.push(`الكؤوس: +${tr}`);
-if(f.pal&&S.em==='ai'){S.em='hold';S.hs=Date.now();nextCh=Date.now()+120000;S.pal={n:PN(),d:0};for(const k in UN){const n=Math.floor(sv[k]*.25);sv[k]-=n;S.pg[k]+=n}ls.push('👑 سيطرت على القصر! اصمد 10 دقائق لتصير إمبراطورًا. الخصوم ممكن يهاجموك، قوِّ الحامية. تمركز ربع جيشك كحامية.')}
+if(f.pal&&S.em==='ai'){S.em='hold';S.hs=Date.now();nextCh=Date.now()+120000;S.pal={n:PN(),d:0};for(const k in UN){const n=Math.floor(sv[k]*.25);sv[k]-=n;S.pg[k]+=n}ls.push('👑 سيطرت على القصر! اصمد 20 دقيقة لتصير إمبراطورًا. الخصوم ممكن يهاجموك، قوِّ الحامية. تمركز ربع جيشك كحامية.')}
 else if(f.si){f.me=1;f.d=Math.round(200+pw()*.3);ls.push('🌾 سيطرت على '+f.n+' · +8% قوة جيش')}else if(S.foes.includes(f)){f.bn=Date.now()+240000;f.d=Math.max(30,Math.round(f.d*.3));rvg=al(f);ls.push('🔥 قلعة '+f.n+' تشتعل وتبقى في مكانها 4 دقائق','🤝 حلفاء '+al(f)+' ممكن ينتقموا')}}
 else{S.t=Math.max(0,S.t-8);ls.push('الكؤوس: −8')}ls.push('🩹 الجرحى: '+(lost.join('، ')||'—'),'✅ المتبقي: '+(Object.keys(UN).filter(k=>m.un[k]).map(k=>UN[k].i+(m.un[k]-Math.ceil(m.un[k]*rate))).join(' ')||'—'));{const et=foeTroops(f),er=win?.7:.3,ew=Object.keys(et).filter(k=>et[k]).map(k=>UN[k].i+Math.ceil(et[k]*er)+' '+UN[k].n);ls.push('🩸 قوات العدو المصابة: '+(ew.join(' · ')||'—'),'📊 خصائصك: هجوم +'+Math.round((mult()-1)*100)+'% · المطار الحربي +'+4*(S.b.wair-1)+'% ضرر · دفاع العدو −'+Math.round(Math.min(50,3*(S.b.wair-1)))+'% · الصحة −'+Math.round((1-hpF())*100)+'% خسائر')}marches.push({ret:1,tg:f,t0:Date.now(),dur:m.dur,un:sv,fl:!win});sel=null;{const et=foeTroops(f),er=win?.7:.3,Q=o=>Object.values(o).reduce((p,q)=>p+q,0),n0=Q(m.un),ml=n0-Q(sv),tot=Q(et),el=Math.ceil(tot*er),v=f.lv||10,pc=(l,mine,k)=>[l,'+'+mine+'%','+'+Math.round(v*k)+'%'];LASTB={un:m.un,sv:sv,et:et,er:er,f:f,a:a,win:win,dur:m.dur};rep(win?'انتصار!':'هزيمة',ls,win,{x:f.x,y:f.y,aw:win,at:{n:PN(),lv:S.b.castle,e:'🏰'},df:{n:f.n,lv:f.lv||'—',e:f.pal?'🏛️':f.si?'🌾':'🏯'},rows:[['نقاط الخصائص',Math.round(B2.my*10),Math.round(B2.en*10)],['الوحدات المتبقية',n0-ml,tot-el],['خسائر الأعداء',el,ml],['خسائرنا',0,0],['الجرحى',ml,el]],pr:B2.pr,ml:lost.join('، '),el:enemyLoss(f,win),why:ls[1]})}}
 // game loop
@@ -709,7 +709,7 @@ frSend({t:'res',to:a.from,id:a.id,win,pal:a.pal,my:att,en:dff,pr});sv();
 rep(win?'💔 صديقك '+a.n+' هزمك':'🛡️ صددت صديقك '+a.n,ls,!win,{x:S.pos.x,y:S.pos.y,aw:win,at:{n:a.n,lv:a.lv,e:'🏰'},df:{n:PN(),lv:S.b.castle,e:'🏰'},rows:[['نقاط الخصائص',Math.round(att*10),Math.round(dff*10)]],pr,fr:1});ui()}
 function frFinish(p,r){const m=p.m,t=m.tg,win=r.win,rate=Math.min(.9,win?.1:.35)*hpF(),lost=[],sv2={};for(const k in UN){const l=Math.ceil((m.un[k]||0)*rate),w2=Math.floor(l*Math.min(.8,.3+.03*S.b.repair));S.wd[k]=(S.wd[k]||0)+w2;if(l)lost.push(UN[k].n+' −'+l+(w2?' (🩹'+w2+')':''));sv2[k]=(m.un[k]||0)-l}
 const ls=['👤 '+((ONL.get(p.pid)||{}).n||'لاعب')+(r.pal?' (القصر)':''),'🏆 الفوز بالخصائص: خصائصك '+r.my.toFixed(1)+' مقابل '+r.en.toFixed(1),'🩹 الجرحى: '+(lost.join('، ')||'—')];
-if(win&&r.pal){S.em='hold';S.hs=Date.now();S.pal={n:PN(),d:0};for(const k in UN){const n=Math.floor(sv2[k]*.25);sv2[k]-=n;S.pg[k]+=n}ls.push('👑 سيطرت على القصر من صديقك! اصمد 10 دقائق')}else if(win)ls.push('🔥 قلعة صديقك اشتعلت');
+if(win&&r.pal){S.em='hold';S.hs=Date.now();S.pal={n:PN(),d:0};for(const k in UN){const n=Math.floor(sv2[k]*.25);sv2[k]-=n;S.pg[k]+=n}ls.push('👑 سيطرت على القصر من صديقك! اصمد 20 دقيقة')}else if(win)ls.push('🔥 قلعة صديقك اشتعلت');
 marches.push({ret:1,tg:{x:t.x,y:t.y,n:t.n},t0:Date.now(),dur:m.dur,un:sv2,fl:!win});sel=null;sv();
 rep(win?'🏆 انتصرت على صديقك':'💀 خسرت أمام صديقك',ls,win,{x:t.x,y:t.y,aw:win,at:{n:PN(),lv:S.b.castle,e:'🏰'},df:{n:t.n,lv:(ONL.get(p.pid)||{}).lv||'—',e:'🏯'},rows:[['نقاط الخصائص',Math.round(r.my*10),Math.round(r.en*10)]],pr:r.pr,fr:1,ml:lost.join('، '),el:'—'});ui()}
 function frT(){return FR&&FR.ok&&FR.x!=null&&!isNaN(FR.x)?[{x:Math.round(FR.x),y:Math.round(FR.y),n:'🤝 '+(FR.name||'صديق'),d:Math.round(FR.pw||100),lv:FR.lv||1,fr:1}]:[]}
@@ -857,9 +857,9 @@ if(isA){
  const i=FRP.findIndex(q=>q.id===b.id),p0=i>=0?FRP.splice(i,1)[0]:null,m0=p0?p0.m:null,un=m0?m0.un:b.a.u,svM={};
  if(m0){tx=m0.tg.x;ty=m0.tg.y}
  for(const k in UN){const l=Math.min(un[k]||0,b.a.l[k]||0);S.wd[k]=(S.wd[k]||0)+wd(l);svM[k]=(un[k]||0)-l}
- if(RETM[b.id]){delete RETM[b.id];for(const k in UN)S.u[k]=Math.max(0,(S.u[k]||0)-(b.a.l[k]||0));if(win&&b.pal){S.em='hold';S.hs=Date.now();S.pal={n:PN(),d:0};S.sg=0;extra.push('👑 سيطرت على القصر! اصمد 10 دقائق لتصير إمبراطورًا')}}
+ if(RETM[b.id]){delete RETM[b.id];for(const k in UN)S.u[k]=Math.max(0,(S.u[k]||0)-(b.a.l[k]||0));if(win&&b.pal){S.em='hold';S.hs=Date.now();S.pal={n:PN(),d:0};S.sg=0;extra.push('👑 سيطرت على القصر! اصمد 20 دقيقة لتصير إمبراطورًا')}}
  else{
-  if(win&&b.pal){S.em='hold';S.hs=Date.now();S.pal={n:PN(),d:0};S.sg=0;nextCh=Date.now()+120000;for(const k in UN){const n=Math.floor(svM[k]*.25);svM[k]-=n;S.pg[k]+=n}extra.push('👑 سيطرت على القصر! اصمد 10 دقائق لتصير إمبراطورًا (ربع جيشك تمركز كحامية)')}
+  if(win&&b.pal){S.em='hold';S.hs=Date.now();S.pal={n:PN(),d:0};S.sg=0;nextCh=Date.now()+120000;for(const k in UN){const n=Math.floor(svM[k]*.25);svM[k]-=n;S.pg[k]+=n}extra.push('👑 سيطرت على القصر! اصمد 20 دقيقة لتصير إمبراطورًا (ربع جيشك تمركز كحامية)')}
   else if(win)extra.push('🔥 قلعة '+b.d.n+' اشتعلت');
   marches.push({ret:1,tg:{x:tx,y:ty,n:b.d.n},t0:Date.now(),dur:m0?m0.dur:8000,un:svM,fl:!win});
  }
@@ -1354,6 +1354,19 @@ window.NWK=Object.keys(NW);
 <script>
 (function(){
 toast=function(){}; // بلا رسائل منبثقة
+// شحن بالرقم اللي تحبو (خشب + حجر + ذهب)
+let PEND=0;
+const RD=rechargeDialog;rechargeDialog=function(){RD();PEND=0;const o=document.querySelector('.ov.rc>div');if(!o)return;
+const i=document.createElement('input');i.id='rcq';i.type='number';i.inputMode='numeric';i.min='1';i.placeholder='اكتب الرقم';i.style.cssText=o.querySelector('#rcc').style.cssText;
+const b=document.createElement('button');b.className='a';b.textContent='⛽ اشحن الرقم هذا';b.style.cssText='width:100%;margin:4px 0';
+o.querySelector('#rcc').after(i,b);
+b.onclick=e=>{e.stopPropagation();const n=Math.min(1e12,Math.floor(+i.value)||0),code=o.querySelector('#rcc').value.trim();
+const err=!code?'اكتب كود الشحن':n<1?'اكتب رقم صحيح':!NETOK?'⚠️ غير متصل بالسيرفر':'';note(err);if(err)return;PEND=n;netSend({t:'rc',code,n:1})}};
+const RQ=v19msg;v19msg=function(m){if(m.t==='rc'){const n=PEND;PEND=0;if(m.ok&&n){S.rw+=n;S.rt+=n;S.gd=(S.gd||0)+n;sv();topBar();document.querySelector('.ov.rc')?.remove();return}}return RQ(m)};
+document.addEventListener('click',e=>{if(e.target.closest('.ov.rc button[data-n]'))PEND=0},true);
+const note=t=>{const o=document.querySelector('.ov.rc>div');if(!o)return;let n=o.querySelector('#rcn');if(!n){n=document.createElement('div');n.id='rcn';n.style.cssText='color:var(--bad);font-weight:bold';o.querySelector('#rcc').after(n)}n.textContent=t};
+const RM=v19msg;v19msg=function(m){if(m.t==='rc'&&!m.ok){note('❌ '+(m.m||'كود غير صحيح'));return}return RM(m)};
+document.addEventListener('click',e=>{const b=e.target.closest('.ov.rc button[data-n]');if(!b||b.dataset.n==='x')return;note(!document.getElementById('rcc').value.trim()?'اكتب كود الشحن':!NETOK?'⚠️ غير متصل بالسيرفر':'')},true);
 const stage=$('stage'),el=(t,id)=>{const e=document.createElement(t);e.id=id;return e};
 const side=el('div','side');stage.appendChild(side);
 const chip=$('evchip'),wound=[...stage.children].find(e=>e.style.color&&e.style.fontSize==='12px'&&e.style.bottom==='8px');
@@ -1376,6 +1389,86 @@ setTimeout(()=>{resize();const x=cam.x+cv.clientWidth/cam.z/2,y=cam.y+cv.clientH
 $('evi').addEventListener('click',e=>{const row=e.target.closest('#evi>div');if(!row||!evLive())return;
 const p=EVS.p[[...$('evi').querySelectorAll(':scope>div')].indexOf(row)];if(!p||p.id===MYID)return;
 const r=evc.getBoundingClientRect();evc.onclick({clientX:r.left+p.x/100*r.width,clientY:r.top+p.y/130*r.height})});
+})();
+</script>
+<script>
+(function(){
+// بحوث جديدة
+RS.push(['eco','🌾 اقتصاد الحرب','+5% إنتاج خشب وحجر'],['gld','💰 الضرائب','+100 ذهب في الدقيقة'],['log','🚚 اللوجستيك','−1.5% وقت المسير'],['fort','⛑️ الإسعاف الميداني','−2% خسائر']);
+for(const k of['eco','gld','log','fort'])S.res[k]=S.res[k]||0;
+setInterval(()=>{const x=rrate()*.05*S.res.eco/60,cp=rcap();if(S.rw<cp)S.rw=Math.min(cp,S.rw+x);if(S.rt<cp)S.rt=Math.min(cp,S.rt+x);S.gd=(S.gd||0)+100*S.res.gld},60000);
+const SP=spdF;spdF=function(){return Math.max(.4,SP()/(1+.015*S.res.log))};
+const HP=hpF;hpF=function(){return Math.max(.3,HP()/(1+.02*S.res.fort))};
+// قوقعة شفافة فوق القلعة المحمية
+let SC=1;const CD=castleDecor;castleDecor=function(x,y,sc){SC=sc;return CD.apply(this,arguments)};
+const RB=ribbon;ribbon=function(s,x,y){s=String(s);
+if(s.includes('قاعدتي')?S.sh:[...ONL.values()].some(p=>p.sh&&s.includes(p.n+' ⚔️'))){
+const cy=y-62*SC,r=78*SC,w=Math.sin(Date.now()/500);c.save();
+const g=c.createRadialGradient(x-r*.35,cy-r*.45,r*.1,x,cy,r);g.addColorStop(0,'#ffffff55');g.addColorStop(.6,'#7ec8ff18');g.addColorStop(1,'#5ab4ff66');
+c.fillStyle=g;c.strokeStyle='#cfeaff';c.lineWidth=2.5+w;c.beginPath();c.ellipse(x,cy+12*SC,r,r,0,Math.PI,0);c.ellipse(x,cy+12*SC,r,r*.35,0,0,Math.PI);c.fill();c.stroke();c.restore()}
+return RB.apply(this,arguments)};
+// الإمبراطور (السيرفر هو الحكم)
+let PL=null;const chip=document.createElement('div');chip.style.cssText='background:#3a2a08e6;border:2px solid #ffd54f;color:#ffe9a8;border-radius:10px;padding:6px;font-size:12px;text-align:center';$('side').prepend(chip);
+const tm=s=>[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(v=>String(v).padStart(2,'0')).join(':');
+const draw=()=>{const l=PL?Math.max(0,PL.left-Math.floor((Date.now()-PL.at)/1000)):0;chip.textContent=!PL?'👑 سيطر على القصر 20 دقيقة':PL.lock?'👑 الإمبراطور '+PN0(PL)+' · 🛡️ يتحل بعد '+tm(l):PL.h?'⚔️ '+PN0(PL)+' مسيطر · يولي إمبراطور بعد '+tm(l):'⚔️ القصر مفتوح! شكون يسيطر؟'};
+const PN0=p=>p.h===MYID?'إنت':p.n;
+const leave=()=>{for(const k in UN){S.u[k]+=S.pg[k]||0;S.pg[k]=0}S.em='ai';S.sg=0;S.hs=0;S.pal={n:'بلا سيطرة',d:1500,free:1};sv();ui()};
+const M0=v19msg;v19msg=function(m){if(m.t!=='pl')return M0(m);
+const was=PL;PL=m;PL.at=Date.now();const mine=m.h===MYID,hold=S.em==='hold'||S.em==='emp';
+if(hold&&!mine&&(m.h||(was&&was.lock)))leave();
+if(mine&&S.em==='hold')S.hs=m.lock?1:Date.now()-(HOLD-m.left*1000);
+if(mine&&m.lock)S.sg=Date.now()+m.left*1000;draw()};
+const G=go;go=function(q){if(sel==='pal'&&PL&&PL.lock&&PL.h!==MYID){chip.animate([{transform:'scale(1.15)'},{transform:'scale(1)'}],500);return}return G(q)};
+setInterval(draw,1000);draw();
+})();
+</script>
+<style>
+.bring{position:absolute;margin:-24px 0 0 -24px;width:48px;height:48px;border-radius:50%;border:3px solid #8fd8ff;background:radial-gradient(#2f86c9,#0d3357);color:#fff;font-size:19px;line-height:1;box-shadow:0 3px 8px #000a;z-index:20}
+.bring small{display:block;font-size:9px}
+#tree{position:fixed;inset:0;z-index:125;background:radial-gradient(#1c3557,#070d18);overflow:auto;direction:rtl;color:#fff;padding:env(safe-area-inset-top,0) 0 24px}
+#tree h3{text-align:center;margin:12px}
+#tree .x{position:absolute;top:8px;left:10px;font-size:20px;background:none;border:0;color:#fff}
+#tree .g{display:grid;grid-template-columns:1fr 1fr;gap:18px 26px;padding:0 14px;background:linear-gradient(#e0a526,#e0a526) center/6px 100% no-repeat}
+#tree .n{position:relative;border:2px solid #5b7da8;border-radius:14px;background:#10213a;color:#fff;padding:8px 4px;font-size:12px;min-height:74px}
+#tree .n b{display:block;font-size:13px}
+#tree .n i{display:block;height:6px;margin:5px 8px;border-radius:3px;background:#0008;overflow:hidden}#tree .n u{display:block;height:100%;background:#4ed36a}
+#tree .n:disabled{border-color:#ffd54f}
+</style>
+<script>
+(function(){
+function tree(){let t=document.getElementById('tree');const top=t?t.scrollTop:0;if(!t){t=document.createElement('div');t.id='tree';document.body.appendChild(t)}
+const max=RSM();t.innerHTML="<button class='x'>✖</button><h3>🔬 التكنولوجيا</h3><div class='g'>"+RS.map(r=>`<button class='n' data-rs='${r[0]}' ${S.res[r[0]]>=max?'disabled':''}><b>${r[1]}</b>${r[2]}<i><u style='width:${max?Math.min(100,100*S.res[r[0]]/max):0}%'></u></i>${S.res[r[0]]}/${max}</button>`).join('')+'</div>';
+t.scrollTop=top;t.querySelector('.x').onclick=()=>t.remove();t.querySelectorAll('[data-rs]').forEach(b=>b.addEventListener('click',()=>setTimeout(tree,50)))}
+function ring(){document.querySelectorAll('.bring').forEach(e=>e.remove());const cv=$('bc');if(tab!=='base'||!cv||!PS[bsel])return;
+const box=cv.parentElement,k=bsel,w=cv.clientWidth,h=cv.clientHeight,x=cv.offsetLeft+PS[k][0]/390*w,y=cv.offsetTop+PS[k][1]/600*h;
+const card=s=>{const e=$('pn').querySelector(s);if(e)e.scrollIntoView({behavior:'smooth',block:'nearest'})};
+const L=[['ℹ️','التفاصيل',()=>card('.sheet')],['⬆️','تطوير',()=>{const u=$('pn').querySelector(`[data-up='${k}']:not([data-m])`);u?u.click():card('.sheet')}]];
+if(k==='uni')L.push(['🔬','البحوث',tree]);else if($('pn').querySelector('[data-tr]'))L.push(['🪖','تدريب',()=>card('[data-tr]')]);
+L.forEach((a,i)=>{const b=document.createElement('button');b.className='bring';b.innerHTML=a[0]+'<small>'+a[1]+'</small>';
+b.style.left=Math.max(28,Math.min(w-28,x+(i-(L.length-1)/2)*56))+'px';b.style.top=Math.max(28,Math.min(box.clientHeight-28,y-52))+'px';b.onclick=e=>{e.stopPropagation();a[2]()};box.appendChild(b)})}
+const U=ui;ui=function(){U.apply(this,arguments);ring()};
+})();
+</script>
+<style>
+/* مدينة أكبر */
+#pn div:has(>#bc){width:var(--cz,185%)}
+#city{height:58vh;overflow:auto;direction:ltr;border-radius:12px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#pn .sheet{max-height:24vh;overflow-y:auto}
+.cz{display:flex;gap:6px;justify-content:center;margin:4px 0}.cz button{width:46px;height:32px;border-radius:8px;border:1px solid var(--bd);background:var(--pn);color:var(--tx);font-size:18px}
+</style>
+<script>
+(function(){
+let Z=185,X=null,Y=null;
+const U=ui;ui=function(){
+document.documentElement.style.setProperty('--cz',Z+'%');
+U.apply(this,arguments);
+const cv=$('bc');if(tab!=='base'||!cv||cv.closest('#city'))return;
+const box=cv.parentElement,v=document.createElement('div');v.id='city';box.before(v);v.appendChild(box);
+if(X===null){X=(box.offsetWidth-v.clientWidth)/2;Y=(box.offsetHeight-v.clientHeight)/2}
+v.scrollLeft=X;v.scrollTop=Y;v.onscroll=()=>{X=v.scrollLeft;Y=v.scrollTop};
+const bar=document.createElement('div');bar.className='cz';
+for(const[t,d]of[['－',-40],['＋',40]]){const b=document.createElement('button');b.textContent=t;b.onclick=e=>{e.stopPropagation();const n=Math.max(100,Math.min(265,Z+d)),k=n/Z;X=(X+v.clientWidth/2)*k-v.clientWidth/2;Y=(Y+v.clientHeight/2)*k-v.clientHeight/2;Z=n;ui()};bar.appendChild(b)}
+v.before(bar)};
 })();
 </script>
 </body></html>

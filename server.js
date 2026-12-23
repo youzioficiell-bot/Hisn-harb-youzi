@@ -146,6 +146,7 @@ function resolveBattle(c, m) {
   const pal = !!m.pal;
   if (!pal && D.sh) return off('shield');               // الخصم محمي
   att.sh = 0;
+  if (pal && emLock()) return off('shield');
   if (pal && !D.pal) return off('nopal');                       // القصر لم يعد بيده
   const base = (pal && D.sg && sumU(D.sg.u) > 0) ? D.sg : D.st;  // حامية القصر أو جيش القلعة
   if (!base) return off('old');                                   // نسخة قديمة من اللعبة عند الخصم
@@ -176,7 +177,7 @@ function resolveBattle(c, m) {
     D.pw = Math.max(0, Math.round(D.pw - (p0 - tgt.pw) * 1.5));   // القوة الكلية = قوة الجيش × 1.5 + المباني والكؤوس
   }
   if (pal && aw) {
-    D.pal = 0; D.sg = null; att.pal = 1;
+    D.pal = 0; D.sg = null; att.pal = 1; emTake(aid);
     const g = {}; for (const k of KEYS) g[k] = Math.floor((au[k] - al[k]) * 0.25);
     att.sg = { s: A, pw: Math.round(apw * (1 - ar) * 0.25), hpf: ahp, wl: 0, u: g, ML: bt.a.ML, MU: bt.a.MU };
   }
@@ -241,7 +242,7 @@ function onMsg(c, txt) {
     if (!P[m.id] && Object.keys(P).length >= MAXP && !purgeOne()) return;
     c.pid = m.id;
     P[m.id] = { id: m.id, n, x: num(m.x, 0, 9999), y: num(m.y, 0, 9999), lv: num(m.lv, 1, 999), pw: num(m.pw, 0, 1e12), hf: num(m.hf, 0, 99),
-      th: String(m.th || 'def').slice(0, 6), al: '', as: String(m.as || '').slice(0, 6), pal: m.pal ? 1 : 0, sh: m.sh ? 1 : 0, ts: Date.now(),
+      th: String(m.th || 'def').slice(0, 6), al: '', as: String(m.as || '').slice(0, 6), pal: emClaim(c.pid, m.pal ? 1 : 0), sh: m.sh ? 1 : 0, ts: Date.now(),
       st: statOf(m.st), sg: m.pal ? statOf(m.sg) : null,
       mv: (Array.isArray(m.mv) ? m.mv : []).slice(0, 5).map(q => ({ x: num(q.x, 0, 9999), y: num(q.y, 0, 9999), r: q.r ? 1 : 0, p: num(q.p, 0, 1), rem: num(q.rem, 0, 6e5) })) };
     if (!c.qs) {
@@ -290,7 +291,7 @@ setInterval(() => {
   const on = new Set([...clients].map(c => c.pid));
   if (++tk % 4 === 0) { clients.forEach(c => c.pid && sendAs(c, on)); tnTick(); }
   // قائمة خفيفة لكل اللاعبين (المتصلين وغير المتصلين) لتبنى عليها المراتب عند الجميع بنفس الأرقام
-  const list = Object.values(P).map(p => ({ id: p.id, n: p.n, x: p.x, y: p.y, lv: p.lv, pw: p.pw, hf: p.hf, th: p.th, al: p.al, as: p.as, pal: p.pal, ts: p.ts,
+  const list = Object.values(P).map(p => ({ id: p.id, n: p.n, x: p.x, y: p.y, lv: p.lv, pw: p.pw, hf: p.hf, th: p.th, al: p.al, as: p.as, pal: p.pal, sh: p.sh, ts: p.ts,
     on: on.has(p.id) ? 1 : 0, mv: on.has(p.id) ? p.mv : [] }));
   // الخصوصية: كل لاعب يرى فقط من هم قريبون من المنطقة التي يعرضها على شاشته (أو أعضاء تحالفه)، والباقي بلا موقع
   const HID = {}; for (const q of list) HID[q.id] = Object.assign({}, q, { x: -999, y: -999, mv: [] });
@@ -359,6 +360,27 @@ function evView(e) {
     p: Object.keys(e.p).map(id => Object.assign({ id, n: evName(id) }, e.p[id])).sort((a, b) => b.s - a.s), j: Object.keys(e.p) };
 }
 function evPush() { const v = evView(evGet()); clients.forEach(c => { if (c.pid) send(c, v); }); }
+// ---- دورة الإمبراطور: سيطرة 20 دقيقة ← حماية 3 ساعات ← القصر يتحل من جديد ----
+const HOLD_MS = 12e5, LOCK_MS = 108e5, EFILE = require('path').join(__dirname, 'emperor.json');
+let EM = { h: '', since: 0, until: 0 }; try { EM = JSON.parse(fs.readFileSync(EFILE, 'utf8')); } catch (e) {}
+const emSave = () => fs.writeFile(EFILE, JSON.stringify(EM), () => {});
+const emLock = () => EM.until > Date.now();
+function emTake(id) { EM.h = id; EM.since = Date.now(); emSave(); }
+function emClaim(id, pal) {
+  if (emLock()) return EM.h === id ? 1 : 0;
+  if (pal && !EM.h) emTake(id);
+  else if (!pal && EM.h === id && Date.now() - EM.since > 15000) { EM.h = ''; emSave(); }
+  return pal && EM.h === id ? 1 : 0;
+}
+const emSay = m => clients.forEach(c => send(c, { t: 'c', id: 'sys', n: '📢 النظام', a: 0, m }));
+setInterval(() => {
+  const t = Date.now();
+  if (EM.until && t >= EM.until) { EM = { h: '', since: 0, until: 0 }; for (const id in P) { P[id].pal = 0; P[id].sg = null; } emSave(); emSay('⚔️ القصر تحلّ من جديد! شكون يسيطر؟'); }
+  if (EM.h && !P[EM.h]) { EM = { h: '', since: 0, until: 0 }; emSave(); }
+  if (EM.h && !EM.until && t - EM.since >= HOLD_MS) { EM.until = t + LOCK_MS; emSave(); emSay('👑 ' + P[EM.h].n + ' ولّى إمبراطور! القصر محمي 3 ساعات'); }
+  const msg = { t: 'pl', h: EM.h, n: EM.h && P[EM.h] ? P[EM.h].n : '', lock: emLock() ? 1 : 0, left: EM.h ? Math.max(0, Math.round(((EM.until || EM.since + HOLD_MS) - t) / 1000)) : 0 };
+  clients.forEach(c => c.pid && send(c, msg));
+}, 2000);
 let evN = 0;
 setInterval(() => {
   const e = evGet(), t = Date.now(), live = !e.done && t >= e.st;
