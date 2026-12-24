@@ -242,7 +242,7 @@ function onMsg(c, txt) {
     if (!P[m.id] && Object.keys(P).length >= MAXP && !purgeOne()) return;
     c.pid = m.id;
     P[m.id] = { id: m.id, n, x: num(m.x, 0, 9999), y: num(m.y, 0, 9999), lv: num(m.lv, 1, 999), pw: num(m.pw, 0, 1e12), hf: num(m.hf, 0, 99),
-      th: String(m.th || 'def').slice(0, 6), al: '', as: String(m.as || '').slice(0, 6), pal: emClaim(c.pid, m.pal ? 1 : 0), sh: m.sh ? 1 : 0, ts: Date.now(),
+      th: String(m.th || 'def').slice(0, 6), lg: num(m.lg, 0, 1e13), al: '', as: String(m.as || '').slice(0, 6), pal: emClaim(c.pid, m.pal ? 1 : 0), sh: m.sh ? 1 : 0, ts: Date.now(),
       st: statOf(m.st), sg: m.pal ? statOf(m.sg) : null,
       mv: (Array.isArray(m.mv) ? m.mv : []).slice(0, 5).map(q => ({ x: num(q.x, 0, 9999), y: num(q.y, 0, 9999), r: q.r ? 1 : 0, p: num(q.p, 0, 1), rem: num(q.rem, 0, 6e5) })) };
     if (!c.qs) {
@@ -267,11 +267,22 @@ function onMsg(c, txt) {
   else if (m.t === 'ms') { if (!MO.length && Array.isArray(m.mo)) MO = m.mo.slice(0, 40).map(sanMo);
   } else if (m.t === 'md') { const q = MO[m.i | 0]; if (q && typeof q.hp === 'number') q.hp = Math.min(q.hp, +m.hp || 0);
   } else if (m.t === 'mr') { const i = m.i | 0, q = MO[i]; if (q && q.hp <= 0 && m.m) MO[i] = sanMo(m.m);
+  } else if (m.t === 'trade' || m.t === 'ask' || m.t === 'give') {
+    if (c.pid) ally(c.pid, m);
+  } else if (m.t === 'arena') {
+    if (c.pid) duelArena(c.pid, String(m.to));
+  } else if (m.t === 'ransom') {
+    if (c.pid) ransom(c.pid);
+  } else if (m.t === 'gat') {
+    if (c.pid) mineTake(c.pid, m.id);
+  } else if (m.t === 'mhit') {
+    if (c.pid) monHit(c.pid, m.id, m.hl);
   } else if (m.t === 'rc') {
     const t = Date.now(), L = (RCT[c.pid] = (RCT[c.pid] || []).filter(x => t - x < 3e5));
-    if (L.length >= 5) return send(c, { t: 'rc', ok: 0, m: 'محاولات كثيرة، حاول بعد 5 دقائق' }); L.push(t);
+    if (L.length >= 5) return send(c, { t: 'rc', ok: 0, m: 'محاولات كثيرة، حاول بعد 5 دقائق' });
     if (!RCODE) return send(c, { t: 'rc', ok: 0, m: 'الشحن غير مفعّل في السيرفر' });
     const h = x => crypto.createHash('sha256').update(String(x)).digest(), ok = crypto.timingSafeEqual(h(m.code), h(RCODE));
+    if (!ok) L.push(t); // نحسبو كان الكود الغالط، الشحن الصحيح بلا حد
     send(c, ok ? { t: 'rc', ok: 1, n: [1, 2, 3, 4].includes(m.n | 0) ? m.n | 0 : 1 } : { t: 'rc', ok: 0, m: 'كود الشحن غير صحيح' });
   } else if (m.t === 'al') { alOp(c, m);
   } else if (m.t === 'c') {
@@ -291,7 +302,7 @@ setInterval(() => {
   const on = new Set([...clients].map(c => c.pid));
   if (++tk % 4 === 0) { clients.forEach(c => c.pid && sendAs(c, on)); tnTick(); }
   // قائمة خفيفة لكل اللاعبين (المتصلين وغير المتصلين) لتبنى عليها المراتب عند الجميع بنفس الأرقام
-  const list = Object.values(P).map(p => ({ id: p.id, n: p.n, x: p.x, y: p.y, lv: p.lv, pw: p.pw, hf: p.hf, th: p.th, al: p.al, as: p.as, pal: p.pal, sh: p.sh, ts: p.ts,
+  const list = Object.values(P).map(p => ({ id: p.id, n: p.n, x: p.x, y: p.y, lv: p.lv, pw: p.pw, hf: p.hf, th: p.th, al: p.al, as: p.as, pal: p.pal, sh: p.sh, lg: p.lg, ts: p.ts,
     on: on.has(p.id) ? 1 : 0, mv: on.has(p.id) ? p.mv : [] }));
   // الخصوصية: كل لاعب يرى فقط من هم قريبون من المنطقة التي يعرضها على شاشته (أو أعضاء تحالفه)، والباقي بلا موقع
   const HID = {}; for (const q of list) HID[q.id] = Object.assign({}, q, { x: -999, y: -999, mv: [] });
@@ -381,6 +392,100 @@ setInterval(() => {
   const msg = { t: 'pl', h: EM.h, n: EM.h && P[EM.h] ? P[EM.h].n : '', lock: emLock() ? 1 : 0, left: EM.h ? Math.max(0, Math.round(((EM.until || EM.since + HOLD_MS) - t) / 1000)) : 0 };
   clients.forEach(c => c.pid && send(c, msg));
 }, 2000);
+// ---- وحوش مشتركة على الخريطة ----
+let MONS = [], monN = 0; const MHIT = {};
+setInterval(() => {
+  const on = [...clients].filter(c => c.pid && P[c.pid]);
+  if (on.length && MONS.length < 6) { const p = P[on[Math.floor(Math.random() * on.length)].pid], k = Math.floor(Math.random() * 3), max = [3000, 8000, 20000][k], r = () => (Math.random() < .5 ? -1 : 1) * (3 + Math.random() * 5);
+    MONS.push({ id: ++monN, k, x: Math.round(Math.max(1, Math.min(9998, p.x + r()))), y: Math.round(Math.max(1, Math.min(9998, p.y + r()))), hp: max, max, by: {} }); }
+  const l = MONS.map(({ by, ...o }) => o); on.forEach(c => send(c, { t: 'mons', l }));
+}, 3000);
+function monHit(pid, id, hl) {
+  const m = MONS.find(o => o.id === id), t = Date.now();
+  if (!m || t - (MHIT[pid] || 0) < 1500) return;
+  MHIT[pid] = t; m.hp -= 300 + Math.floor(Math.random() * 300) + Math.max(0, Math.min(150, +hl || 0)) * 10; m.by[pid] = 1;
+  if (m.hp > 0) return;
+  MONS = MONS.filter(o => o !== m);
+  Object.keys(m.by).forEach(q => { wkAdd(q, [10, 25, 60][m.k]); const c = find(q); if (c) send(c, { t: 'mwin', k: m.k }); });
+}
+// ---- مناجم على الخريطة: الأقوى يفكّها ----
+let MINES = [], mineN = 0;
+const note = (id, o) => { const c = find(id); if (c) send(c, o); };
+setInterval(() => {
+  const on = [...clients].filter(c => c.pid && P[c.pid]), t = Date.now();
+  MINES.filter(m => m.by && t >= m.end).forEach(m => wkAdd(m.by, 5) || note(m.by, { t: 'gwin', k: m.k }));
+  MINES = MINES.filter(m => !m.by || t < m.end);
+  if (on.length && MINES.length < 6) { const p = P[on[Math.floor(Math.random() * on.length)].pid], r = () => (Math.random() < .5 ? -1 : 1) * (2 + Math.random() * 6);
+    MINES.push({ id: ++mineN, k: mineN % 3, x: Math.round(Math.max(1, Math.min(9998, p.x + r()))), y: Math.round(Math.max(1, Math.min(9998, p.y + r()))), by: '', n: '', pw: 0, end: 0 }); }
+  const l = MINES.map(m => ({ id: m.id, k: m.k, x: m.x, y: m.y, by: m.by, n: m.n, left: m.by ? Math.ceil((m.end - t) / 1000) : 0 }));
+  on.forEach(c => send(c, { t: 'mines', l }));
+}, 3000);
+function mineTake(pid, id) {
+  const m = MINES.find(o => o.id === id), p = P[pid];
+  if (!m || !p || m.by === pid || MINES.some(o => o.by === pid)) return note(pid, { t: 'gno', why: 'busy' });
+  if (m.by && p.pw <= m.pw) return note(pid, { t: 'gno', why: 'weak' });
+  if (m.by) note(m.by, { t: 'glost', n: p.n });
+  Object.assign(m, { by: pid, n: p.n, pw: p.pw, end: Date.now() + 120000 });
+}
+// ---- سوق ومساعدة التحالف ----
+const HELP = {};
+function ally(pid, m) {
+  const me = P[pid]; if (!me || !me.al) return;
+  const mates = [...clients].filter(c => c.pid && c.pid !== pid && !c.dead && P[c.pid] && P[c.pid].al === me.al);
+  if (m.t === 'trade') {
+    const to = mates.find(c => c.pid === m.to), w = Math.floor(+m.w);
+    if (!to || !(w > 0 && w <= 1e9)) return note(pid, { t: 'trno' });
+    send(to, { t: 'trin', n: me.n, w }); note(pid, { t: 'trok', n: P[to.pid].n, w });
+  } else if (m.t === 'ask') {
+    if (HELP[pid] && Date.now() - HELP[pid].t < 6e5) return;
+    HELP[pid] = { t: Date.now(), by: {} }; mates.forEach(c => send(c, { t: 'asked', id: pid, n: me.n }));
+  } else if (m.t === 'give') {
+    const h = HELP[m.id];
+    if (!h || h.by[pid] || !mates.some(c => c.pid === m.id)) return;
+    h.by[pid] = 1; note(m.id, { t: 'helped', n: me.n }); note(pid, { t: 'thanks' });
+  }
+}
+// ---- فعالية أسبوعية + ساحة بين اللاعبين ----
+const WFILE = require('path').join(__dirname, 'week.json'), weekNo = () => Math.floor((Date.now() / 864e5 + 3) / 7);
+let WK = { w: weekNo(), s: {}, due: {}, ar: {} }; try { WK = JSON.parse(fs.readFileSync(WFILE, 'utf8')); } catch (e) {}
+const wkSave = () => fs.writeFile(WFILE, JSON.stringify(WK), () => {});
+const wkAdd = (id, n) => { WK.s[id] = (WK.s[id] || 0) + n; wkSave(); };
+const wkTop = () => Object.entries(WK.s).filter(([id]) => P[id]).sort((a, b) => b[1] - a[1]);
+setInterval(() => {
+  if (weekNo() !== WK.w) { wkTop().slice(0, 3).forEach(([id], i) => { WK.due[id] = { r: i + 1, g: [100000, 50000, 25000][i] }; }); const k = kdScore(), kw = k[0] >= k[1] ? 0 : 1;
+    if (k[kw]) wkTop().filter(([id]) => kd(id) === kw).forEach(([id]) => { const d = WK.due[id] || (WK.due[id] = { r: 0, g: 0 }); d.g += 20000; });
+    WK = { w: weekNo(), s: {}, due: WK.due, ar: {}, cap: WK.cap }; wkSave(); }
+  const top = wkTop(), l = top.slice(0, 5).map(([id, p]) => [P[id].n, p]);
+  clients.forEach(c => {
+    if (!c.pid || c.dead) return;
+    if (WK.due[c.pid]) { send(c, { t: 'wkprize', ...WK.due[c.pid] }); delete WK.due[c.pid]; wkSave(); }
+    const x = capLive(c.pid);
+    send(c, { t: 'wk', l, me: WK.s[c.pid] || 0, k: kdScore(), my: kd(c.pid),
+      cap: x ? { h: x.h, n: P[x.by] ? P[x.by].n : '', left: Math.ceil((x.until - Date.now()) / 6e4) } : null,
+      jail: Object.keys(WK.cap || {}).filter(id => capLive(id) && WK.cap[id].by === c.pid && P[id]).map(id => [P[id].n, WK.cap[id].h]) });
+  });
+}, 5000);
+// ---- أسر الأبطال وحرب الممالك ----
+const kd = id => [...String(id)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 2;
+const kdScore = () => wkTop().reduce((a, [id, p]) => (a[kd(id)] += p, a), [0, 0]);
+const capLive = id => { const x = (WK.cap || {})[id]; return x && x.until > Date.now() ? x : null; };
+function ransom(pid) {
+  const x = capLive(pid); if (!x) return;
+  delete WK.cap[pid]; wkSave();
+  note(pid, { t: 'freed', cost: 5000 }); note(x.by, { t: 'ransomed', n: P[pid] ? P[pid].n : '', g: 5000 });
+}
+function duelArena(pid, to) {
+  const a = P[pid], d = P[to], day = new Date().toDateString();
+  if (!a || !d || pid === to || !find(to)) return;
+  let u = WK.ar[pid]; if (!u || u.day !== day) u = WK.ar[pid] = { day, n: 0 };
+  if (u.n >= 5) return note(pid, { t: 'arno' });
+  u.n++;
+  const win = a.pw * (0.8 + Math.random() * 0.4) >= d.pw * (0.8 + Math.random() * 0.4);
+  wkAdd(win ? pid : to, 20);
+  const wi = win ? pid : to, lo = win ? to : pid;
+  if (Math.random() < 0.3 && !capLive(lo)) { (WK.cap = WK.cap || {})[lo] = { by: wi, h: Math.floor(Math.random() * 3), until: Date.now() + 288e5 }; wkSave(); }
+  note(pid, { t: 'arres', n: d.n, win: win ? 1 : 0 }); note(to, { t: 'arres', n: a.n, win: win ? 0 : 1, def: 1 });
+}
 let evN = 0;
 setInterval(() => {
   const e = evGet(), t = Date.now(), live = !e.done && t >= e.st;
