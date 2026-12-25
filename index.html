@@ -1700,7 +1700,7 @@ const b=document.createElement('button');b.textContent='🎖';b.title='الأس�
 b.onclick=()=>{const e=document.createElement('div');e.id='wk';e.onclick=v=>{const x=v.target.closest('button');if(!x)return;if(x.dataset.cl!==undefined)return e.remove();if(x.dataset.r){if((S.gd||0)>=5000&&NETOK){netSend({t:'ransom'});x.disabled=true}return}if(NETOK){netSend({t:'arena',to:x.dataset.id});x.textContent='⏳';x.disabled=true}};document.body.appendChild(e);draw()};
 })();
 </script>
-<style>#lg{position:fixed;inset:0;z-index:124;background:radial-gradient(#1b2740,#090d16);color:#fff;overflow:auto;direction:rtl;padding:10px}#lg button,#lg select,#lg input{border:1px solid #5b7da8;border-radius:10px;background:#15233b;color:#fff;padding:8px;margin:2px}#lg input{width:90px}#lg .c{border:2px solid var(--k,#5b7da8);border-radius:14px;padding:10px;margin:10px 0;background:linear-gradient(135deg,#0f1a2e,#1c2b48);box-shadow:0 0 14px #0008}#lg .hd{display:flex;gap:10px;align-items:center}#lg .hd img{width:92px;height:92px;border-radius:14px;border:3px solid var(--k)}.lgb{padding:0!important;border:3px solid #ffd54f;border-radius:12px;flex:none}.lgb img{width:42px;height:42px;display:block;border-radius:8px}</style>
+<style>#lg{position:fixed;inset:0;z-index:124;background:radial-gradient(#1b2740,#090d16);color:#fff;overflow:auto;direction:rtl;padding:10px}#lg button,#lg select,#lg input{border:1px solid #5b7da8;border-radius:10px;background:#15233b;color:#fff;padding:8px;margin:2px}#lg input{width:90px}#lg .c{border:2px solid var(--k,#5b7da8);border-radius:14px;padding:10px;margin:10px 0;background:linear-gradient(135deg,#0f1a2e,#1c2b48);box-shadow:0 0 14px #0008}#lg .hd{display:flex;gap:10px;align-items:center}#lg .hd img{width:92px;height:92px;border-radius:14px;border:3px solid var(--k)}#stage:has(#act[style*="flex"]) :is(#mbtn,#full){display:none!important}#lgs{flex:0 0 100%;min-width:0;display:flex;gap:8px;overflow-x:auto;direction:rtl;touch-action:pan-x;scroll-snap-type:x mandatory;padding-top:4px}.lgb{flex:0 0 104px;scroll-snap-align:start;border:3px solid #ffd54f;border-radius:12px;background:#15233b;color:#fff;padding:4px!important;font-size:11px}.lgb img{width:52px;height:52px;border-radius:8px}.lgb b,.lgb small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style>
 <script>
 (function(){
 const TY={a:['⚔️ هجومي','#ff5a4f'],d:['🛡️ دفاعي','#4fa8ff'],r:['🏹 رماة (نص نص)','#5fd27a']},esc=s=>String(s).replace(/[<>&"']/g,'');
@@ -1735,7 +1735,13 @@ const g=S.lg.find(g=>g.out&&s.includes(String(g.out.n).replace(' 🏛️','')));
 if(g)ls=[img(g.h,'width:72px;height:72px;border-radius:12px')+`<br>فيلق ${nm(g.h)} · ${TY[g.ty][0]}`,...ls];return RP.call(this,t,ls,win,x)};
 const SR=showRep;showRep=function(i){SR.apply(this,arguments);const r=S.rp[i],o=document.body.lastElementChild;if(r&&o&&o.firstElementChild&&String(r.ls[0]).startsWith('<img')){const d=document.createElement('div');d.style.cssText='text-align:center;padding:8px;font-weight:bold;color:#ffd54f';d.innerHTML=r.ls[0];o.firstElementChild.prepend(d)}};
 const AC=act;act=function(){AC.apply(this,arguments);const a=$('act');if(!sel||tab!=='map'||a.style.display==='none'||sel.me||(sel==='pal'&&S.em!=='ai'))return;
-S.lg.forEach((g,i)=>{if(!cnt(g.un)||g.out)return;const b=document.createElement('button');b.className='lgb';b.style.borderColor=TY[g.ty][1];b.innerHTML=img(g.h);b.onclick=e=>{e.stopPropagation();send(i)};a.appendChild(b)})};
+// شريط الفيالق: مرّر يمين ويسار واختار
+const r=document.createElement('div');r.id='lgs';
+S.lg.forEach((g,i)=>{const n=cnt(g.un),off=g.out||!n,b=document.createElement('button');b.className='lgb';b.style.borderColor=TY[g.ty][1];if(off)b.style.opacity=.45;
+b.innerHTML=img(g.h)+`<b>${nm(g.h)}</b><small>${g.out?'🚩 خارج':n?'⚡ '+fm(power(g)):'فارغ · ركّبو'}</small>`;
+b.onclick=e=>{e.stopPropagation();if(g.out)return;if(!n)return document.querySelector('#stage>button[title="فيالق الأبطال"]').click();send(i)};r.appendChild(b)});
+a.style.flexWrap='wrap';a.appendChild(r);r.scrollLeft=LX;r.onscroll=()=>LX=r.scrollLeft};
+let LX=0;
 // سهم خاص بالفيلق: ذيل متوهج بلون النوع وصورة الجنرال
 const PIC=[0,1,2,3].map(h=>{const i=new Image();i.src=window.HIMG[h%3];return i});
 window.lgArrow=function(ax,ay,bx,by,i,cx,cy){const g=S.lg[i],col=TY[g.ty][1],an=Math.atan2(by-ay,bx-ax);c.save();c.lineCap='round';
