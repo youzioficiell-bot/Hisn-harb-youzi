@@ -273,6 +273,9 @@ function onMsg(c, txt) {
     if (c.pid) duelArena(c.pid, String(m.to));
   } else if (m.t === 'ransom') {
     if (c.pid) ransom(c.pid);
+  } else if (m.t === 'rally') {
+    const me = P[c.pid], o = MONS.find(o => o.id === m.id);
+    if (me && me.al && o) clients.forEach(k => k.pid !== c.pid && P[k.pid] && P[k.pid].al === me.al && send(k, { t: 'rallied', n: me.n, x: o.x, y: o.y }));
   } else if (m.t === 'gat') {
     if (c.pid) mineTake(c.pid, m.id);
   } else if (m.t === 'mhit') {
@@ -403,7 +406,9 @@ setInterval(() => {
 function monHit(pid, id, hl) {
   const m = MONS.find(o => o.id === id), t = Date.now();
   if (!m || t - (MHIT[pid] || 0) < 1500) return;
-  MHIT[pid] = t; m.hp -= 300 + Math.floor(Math.random() * 300) + Math.max(0, Math.min(150, +hl || 0)) * 10; m.by[pid] = 1;
+  MHIT[pid] = t; m.by[pid] = 1;
+  const team = Math.min(2.5, 1 + 0.25 * (Object.keys(m.by).length - 1)); // الحشد: كل ما تكثرو الضربة تقوى
+  m.hp -= Math.round((300 + Math.floor(Math.random() * 300) + Math.max(0, Math.min(150, +hl || 0)) * 10) * team);
   if (m.hp > 0) return;
   MONS = MONS.filter(o => o !== m);
   Object.keys(m.by).forEach(q => { wkAdd(q, [10, 25, 60][m.k]); const c = find(q); if (c) send(c, { t: 'mwin', k: m.k }); });
