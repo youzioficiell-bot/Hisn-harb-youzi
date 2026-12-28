@@ -652,7 +652,7 @@ et=foeTroops(f),ett=Object.keys(et).reduce((a,k)=>a+et[k]*UN[k].p,0)||1,v=Math.m
 for(const k in et){EU[k]=v*hsh(f.n,k.charCodeAt(0));eu+=et[k]*UN[k].p/ett*(EU[k]+1)}
 const en=(EL.atk+EL.def+EL.hp+3+3*eu)*(1-.02*S.ap.rat)*(hp?1.05:1),pr=[['⚔️ الهجوم',ML.atk,EL.atk],['🛡️ الدفاع',ML.def,EL.def],['❤️ الصحة',ML.hp,EL.hp]];
 for(const k of['tk','ar','vh','pl','wr'])if(u[k]||et[k])pr.push([UN[k].i+' '+UN[k].n,MU[k],EU[k]||0]);
-const lb=1+(window.LGB||0),mine=my*lb,hi=Math.max(mine,en),tie=mine===en,win=tie?m.pw>(f.d+hp):mine>en;return{my:mine,en,r:mine/en,win,tie,pr:pr.map(q=>[q[0],Math.round(q[1]*lb),Math.round(q[2])])}}
+const lb=1,mine=my*lb,hi=Math.max(mine,en),tie=mine===en,win=tie?m.pw>(f.d+hp):mine>en;return{my:mine,en,r:mine/en,win,tie,pr:pr.map(q=>[q[0],Math.round(q[1]*lb),Math.round(q[2])])}}
 // ===== ذهب =====
 const R1=rep;rep=function(t,ls,w,x){if(w&&x&&x.at&&!x.fr){const g=150+(+(x.df&&x.df.lv)||10)*20;S.gd=(S.gd||0)+g;ls.push('🪙 غنيمة ذهب: +'+g)}R1(t,ls,w,x)};
 setInterval(()=>{S.gd=(S.gd||0)+Math.round((10+S.b.castle)*(1+.1*S.b.market));topBar();sv()},5000);
@@ -1723,7 +1723,6 @@ const LD=land;land=function(m){if(m.ret&&m.lg==null){const i=S.lg.findIndex(g=>g
 const g=m.lg!=null?S.lg[m.lg]:null;
 if(g&&m.ret){marches.splice(marches.indexOf(m),1);return home(g,m.un)}
 B=g?atk(g):0;window.LGB=B;try{return LD.apply(this,arguments)}finally{B=0;window.LGB=0}};
-const BB=battleBlock;battleBlock=function(r,x,b){const g=b&&b.lg;return(g?`<div style='display:flex;gap:10px;align-items:center;padding:8px 12px;background:#17406e;color:#fff'>${img(g.h,'width:56px;height:56px;border-radius:10px;object-fit:cover')}<b>⚔️ هجوم بالفيلق ${g.i+1}</b></div>`:'')+BB.apply(this,arguments)};
 function send(i){const g=S.lg[i];if(!sel||g.out||!cnt(g.un))return;const q=Object.assign({},g.un),n=marches.length;
 for(const k in q)S.u[k]+=q[k];go(q);
 if(marches.length===n){for(const k in q)S.u[k]-=q[k];return}
@@ -1830,4 +1829,23 @@ ui();
 const place=()=>{const b=a.offsetHeight?st.getBoundingClientRect().bottom-a.getBoundingClientRect().top+6:8;for(const id of['mbtn','full']){const e=$(id);if(e)e.style.bottom=b+'px'}};
 new ResizeObserver(place).observe(a);new MutationObserver(place).observe(a,{attributes:true,childList:true});place()})();
 </script>
+
+<style id="look">
+#top{background:linear-gradient(#1f3a5f,#132540);border-bottom:2px solid #c9a55a;color:#fff}
+#top div{background:#0004;border:1px solid #c9a55a66}#top b{color:#ffd978}
+#nav{background:linear-gradient(#1f3a5f,#101d33);border-top:2px solid #c9a55a}
+#nav button{color:#d8e2f0}#nav .on{color:#ffd978;border-top-color:#ffd978;background:#ffffff14}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 50px #0007}
+#stage>button.moved{border-radius:50%;border:2px solid #c9a55a;background:radial-gradient(circle at 35% 30%,#3b5d8a,#132540);box-shadow:0 3px 8px #0008}
+#lg{background:linear-gradient(#17294a,#0c1526)!important;color:#fff}
+#lg h3{color:#ffd978;text-align:center}
+#lg .c{background:linear-gradient(160deg,#243b63,#152341)!important;color:#fff;border:2px solid var(--k,#c9a55a);border-radius:16px;box-shadow:0 4px 14px #0007;padding:12px}
+#lg .c .hd{display:flex;gap:12px;align-items:center}
+#lg .c .hd img{width:84px;height:84px;flex:none;object-fit:cover;border-radius:50%;border:3px solid var(--k,#c9a55a);box-shadow:0 0 14px var(--k,#c9a55a)}
+#lg button{border-radius:10px;border:1px solid #c9a55a;background:linear-gradient(#3b5d8a,#22395f);color:#fff;padding:8px 10px;margin:3px}
+#lgs .lgb{border-width:2px;border-radius:14px;background:linear-gradient(#2a4670,#132240);color:#fff;box-shadow:0 3px 8px #0006}
+#lgs .lgb img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #ffd978}
+#lgs .lgb small{color:#ffd978}
+button:active{transform:scale(.95)}
+</style>
 </body></html>
