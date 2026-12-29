@@ -31,7 +31,7 @@ const VIEW_R = 22;   // نصف قطر الرؤية بالخانات حول مر�
 // 2) خسارة الفائز تتناسب مع قوة خصمه (بحد أقصى 40%)، والخاسر يفقد 70%
 // 3) لا عشوائية ولا أفضلية للمهاجم أو للمدافع
 const TIE = 0.03;
-const KEYS = ['tk', 'ar', 'vh', 'pl', 'cv', 'wr'], MKEYS = ['tk', 'ar', 'vh', 'pl', 'wr'];
+const KEYS = ['tk', 'td', 'ar', 'vh', 'pl', 'cv', 'wr'], MKEYS = ['tk', 'td', 'ar', 'vh', 'pl', 'wr'];
 const cnt = o => { const r = {}; for (const k of KEYS) r[k] = Math.floor(num(o && o[k], 0, 1e8)); return r; };
 const sumU = o => KEYS.reduce((s, k) => s + (o[k] || 0), 0);
 const r2 = v => Math.round(v * 100) / 100;
@@ -171,7 +171,7 @@ function resolveBattle(c, m) {
   // نحدّث بيانات الخصم فورًا حتى لا تُحسم هجمات متتالية على أرقام قديمة
   const tgt = (pal && D.sg && sumU(D.sg.u) > 0) ? D.sg : D.st;
   if (tgt) {   // تنزل قوة الخصم فورًا في المراتب (حتى لو كان غير متصل) حسب قوة الوحدات التي خسرها فعلا
-    const WP = { tk: 4, ar: 6, vh: 2.5, pl: 8, cv: 30, wr: 150 }, pwU = u => KEYS.reduce((a, k) => a + (u[k] || 0) * (WP[k] || 1), 0), p0 = tgt.pw, b0 = pwU(tgt.u);
+    const WP = { tk: 4, td: 5, ar: 6, vh: 2.5, pl: 8, cv: 30, wr: 150 }, pwU = u => KEYS.reduce((a, k) => a + (u[k] || 0) * (WP[k] || 1), 0), p0 = tgt.pw, b0 = pwU(tgt.u);
     for (const k of KEYS) tgt.u[k] = Math.max(0, tgt.u[k] - dl[k]);
     const b1 = pwU(tgt.u); tgt.pw = b0 > 0 ? Math.round(tgt.pw * b1 / b0) : 0;
     D.pw = Math.max(0, Math.round(D.pw - (p0 - tgt.pw) * 1.5));   // القوة الكلية = قوة الجيش × 1.5 + المباني والكؤوس
